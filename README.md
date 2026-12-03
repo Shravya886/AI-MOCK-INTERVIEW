@@ -24,6 +24,97 @@ This is an advanced and interactive AI-powered mock interview platform designed 
 ## Getting Started
 To get started with the AI-Powered Mock Interview Platform, follow these steps:
 
+### Environment variables
+
+Configure these values in `.env.local` (never commit the file):
+
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- `CLERK_SECRET_KEY`
+- `DRIZZLE_DB_URL` — Neon PostgreSQL connection string
+- `GEMINI_API_KEY` — server-side Gemini API key
+
+The existing Clerk redirect and public UI variables may also be configured:
+`NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`,
+`NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`,
+`NEXT_PUBLIC_INFORMATION`, and `NEXT_PUBLIC_QUESTION_NOTE`.
+
+### Database update
+
+The candidate resume and interview ownership changes include an additive,
+idempotent SQL migration. Before deploying the updated app, apply
+`drizzle/0001_add_candidate_owner_ids.sql` and then
+`drizzle/0002_add_visual_observations.sql` to the configured Neon database.
+For example, with PostgreSQL's `psql` installed:
+
+```bash
+psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0001_add_candidate_owner_ids.sql
+psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0002_add_visual_observations.sql
+```
+
+On Windows PowerShell, load the URL from `.env.local` without printing it,
+then run the migration:
+
+```powershell
+$dbUrlLine = Get-Content .env.local | Where-Object { $_ -match '^DRIZZLE_DB_URL=' } | Select-Object -First 1
+if (-not $dbUrlLine) { throw 'DRIZZLE_DB_URL is missing from .env.local' }
+$env:DRIZZLE_DB_URL = ($dbUrlLine -replace '^DRIZZLE_DB_URL=', '').Trim().Trim('"').Trim("'")
+psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0001_add_candidate_owner_ids.sql
+psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0002_add_visual_observations.sql
+Remove-Item Env:\DRIZZLE_DB_URL
+```
+
+The migrations add owner, assessment, and visual-observation columns and create
+the structured resume-profile table. They do not drop tables or delete existing records.
+Legacy interview and question records remain accessible to the account whose
+current Clerk email matches their existing owner email; new records are bound
+to the stable Clerk user ID. Raw resume text and uploaded PDF bytes are not
+stored.
+
+### Interview progress and saved profiles
+
+The dashboard shows interview completion and answer-score summaries, including
+a comparison of the three most recent scored interviews with the three before
+them. Interview reports summarize rubric averages and recurring feedback as
+practice suggestions; these are not hiring predictions. Saved structured
+resume analyses can be reviewed or deleted from the dashboard. The source PDF
+and extracted raw resume text are not retained.
+
+Voice estimates are based on the transcript and recording duration, are kept
+separate from answer-quality scores, and are not a fluency or emotion
+assessment. After explicit opt-in, webcam frames are analyzed locally in the
+browser for approximate face presence/count, framing, head/gaze direction, and
+upper-body positioning. No still photo is captured. Video is not uploaded or
+stored; the report can retain aggregate
+prompt counts and analysis duration. These observations are not used to infer
+honesty, confidence, intelligence, personality, or psychological states.
+During the interview, camera-based prompts offer practical setup suggestions
+when repeated visual cues occur. The report can also suggest adjustments based
+on the recorded prompt counts. These cues cannot determine confidence, tension,
+honesty, or personality.
+
+Behavioral and HR interviews include a STAR answer guide (Situation, Task,
+Action, Result). Their answer reports score each STAR component and show
+evidence-based feedback separately; video observations do not contribute to
+behavioral answer evaluation.
+
+The browser downloads MediaPipe WebAssembly and model assets from jsDelivr and
+Google's model hosting when visual analysis is enabled. Camera frames remain
+in the browser and are not sent to those services. Camera and microphone access
+require browser permission; visual analysis can be declined while continuing
+with a text-only interview.
+
+### Install and run
+
+Use the pnpm lockfile for installs so Radix dependencies stay aligned:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Run the production build with `pnpm run build` and production server with
+`pnpm start`.
+
 1. Clone this repository:
    ```bash
    git clone https://github.com/modamaan/Ai-mock-Interview.git
@@ -32,9 +123,9 @@ To get started with the AI-Powered Mock Interview Platform, follow these steps:
    ```bash
    cd ai-mock-interview
 
-3. Install dependencies by running: `npm install` or `yarn install`
+3. Install dependencies by running: `pnpm install --frozen-lockfile`
 
-4. Start the Server `npm run dev` or `yarn dev`
+4. Apply the database update above, then start the server with `pnpm dev`
 
 5. Access the Application: Open your browser and go to http://localhost:3000 to access the application.
 

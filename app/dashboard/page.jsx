@@ -2,6 +2,7 @@ import React from "react";
 import { Sparkles, Target, TrendingUp } from "lucide-react";
 import AddNewInterview from "./_components/AddNewInterview";
 import InterviewList from "./_components/InterviewList";
+import SavedResumeProfiles from "./_components/SavedResumeProfiles";
 
 const Dashboard = () => {
   return (
@@ -96,6 +97,10 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             <AddNewInterview />
           </div>
+        </section>
+
+        <section className="mb-10">
+          <SavedResumeProfiles />
         </section>
 
         {/* Interview History */}

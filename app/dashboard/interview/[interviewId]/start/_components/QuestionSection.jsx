@@ -12,13 +12,14 @@ const QuestionSection = ({ mockInterviewQuestion, activeQuestionIndex }) => {
   };
   return (
     mockInterviewQuestion && (
-      <div className=" flex flex-col justify-between p-5 border rounded-lg my-1 bg-secondary">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 ">
+      <section className="flex min-w-0 flex-col rounded-lg border bg-secondary p-4 sm:p-5">
+        <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
           {mockInterviewQuestion &&
             mockInterviewQuestion.map((question, index) => (
               <h2
-                className={`p-2  rounded-full text-center text-xs md:text-sm cursor-pointer md:block hidden ${
-                  activeQuestionIndex == index
+                key={`${question.Question}-${index}`}
+                className={`shrink-0 rounded-full px-3 py-2 text-center text-xs ${
+                  activeQuestionIndex === index
                     ? "bg-black text-white"
                     : "bg-secondary"
                 }`}
@@ -27,25 +28,31 @@ const QuestionSection = ({ mockInterviewQuestion, activeQuestionIndex }) => {
               </h2>
             ))}
         </div>
-        <h2 className="my-5 text-md md:text-lg">
+        <h2 className="my-4 break-words text-base font-semibold leading-relaxed sm:text-lg">
           {mockInterviewQuestion[activeQuestionIndex]?.Question}
         </h2>
-        <Volume2
-          className="cursor-pointer"
-          onClick={() =>
-            textToSpeech(mockInterviewQuestion[activeQuestionIndex]?.Question)
-          }
-        />
-        <div className="border rounded-lg p-5 bg-blue-100 mt-18 md:block hidden">
-          <h2 className="flex gap-2 items-center text-blue-800">
-            <Lightbulb />
-            <strong>Note:</strong>
-          </h2>
-          <h2 className="text-sm text-blue-600 my-2">
-            {process.env.NEXT_PUBLIC_QUESTION_NOTE}
-          </h2>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs text-slate-500">
+            Question {activeQuestionIndex + 1} of {mockInterviewQuestion.length}
+          </span>
+          <button
+            type="button"
+            className="rounded-md p-2 text-slate-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            aria-label="Read question aloud"
+            onClick={() =>
+              textToSpeech(mockInterviewQuestion[activeQuestionIndex]?.Question)
+            }
+          >
+            <Volume2 className="h-5 w-5" />
+          </button>
         </div>
-      </div>
+        {process.env.NEXT_PUBLIC_QUESTION_NOTE && (
+          <div className="mt-3 flex items-start gap-2 rounded-md border bg-blue-50 p-3 text-xs text-blue-800">
+            <Lightbulb className="h-4 w-4 shrink-0" />
+            <p>{process.env.NEXT_PUBLIC_QUESTION_NOTE}</p>
+          </div>
+        )}
+      </section>
     )
   );
 };

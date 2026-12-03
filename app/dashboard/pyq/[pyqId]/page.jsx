@@ -8,14 +8,21 @@ import {
 } from "@/components/ui/accordion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { useAuth } from "@clerk/nextjs";
 
 const page = ({ params }) => {
+  const { isLoaded, isSignedIn } = useAuth();
   const [questionData, setQuestionData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      setLoading(false);
+      return;
+    }
     getQuestionDetails();
-  }, []);
+  }, [isLoaded, isSignedIn, params.pyqId]);
 
   const getQuestionDetails = async () => {
     try {

@@ -26,6 +26,9 @@ const AddNewInterview = () => {
   const [jobPosition, setJobPosition] = useState("");
   const [jobDesc, setJobDesc] = useState("");
   const [jobExperience, setJobExperience] = useState("");
+  const [interviewCategory, setInterviewCategory] = useState("technical");
+  const [difficulty, setDifficulty] = useState("intermediate");
+  const [questionCount, setQuestionCount] = useState("5");
   const [resume, setResume] = useState(null);
 
   const [loading, setLoading] = useState(false);
@@ -39,6 +42,9 @@ const AddNewInterview = () => {
     setJobPosition("");
     setJobDesc("");
     setJobExperience("");
+    setInterviewCategory("technical");
+    setDifficulty("intermediate");
+    setQuestionCount("5");
     setResume(null);
     setError("");
     setAnalysis(null);
@@ -141,6 +147,10 @@ const AddNewInterview = () => {
           jobPosition,
           jobDesc,
           jobExperience,
+          interviewCategory,
+          difficulty,
+          questionCount: Number(questionCount),
+          resumeId: analysis?.resumeId ?? null,
         }),
       });
 
@@ -266,6 +276,57 @@ const AddNewInterview = () => {
               />
             </div>
 
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-800">
+                  Interview Category
+                </label>
+                <select
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={interviewCategory}
+                  onChange={(e) => setInterviewCategory(e.target.value)}
+                >
+                  <option value="technical">Technical</option>
+                  <option value="hr">HR</option>
+                  <option value="behavioral">Behavioral</option>
+                  <option value="aptitude">Aptitude</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-800">
+                  Difficulty
+                </label>
+                <select
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={difficulty}
+                  onChange={(e) => setDifficulty(e.target.value)}
+                >
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-800">
+                  Number of Questions
+                </label>
+                <select
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={questionCount}
+                  onChange={(e) => setQuestionCount(e.target.value)}
+                >
+                  {[3, 5, 7, 10].map((count) => (
+                    <option key={count} value={count}>
+                      {count}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div className="mb-3 flex items-center gap-2">
                 <FileText className="text-indigo-600" size={21} />
@@ -328,14 +389,18 @@ const AddNewInterview = () => {
                       Your Match Report
                     </h3>
 
-                    <p className="text-xs text-slate-500">
-                      AI-generated estimate, not an official ATS score
+                    <p className="max-w-md text-xs text-slate-500">
+                      Required skills count twice as much as preferred skills;
+                      partial matches receive half credit. This measures resume
+                      evidence, not your actual ability.
                     </p>
                   </div>
 
                   <div className="text-right">
                     <p className="text-3xl font-bold text-indigo-700">
-                      {analysis.matchScore}%
+                      {analysis.matchScore === null
+                        ? "N/A"
+                        : `${analysis.matchScore}%`}
                     </p>
 
                     <p className="text-sm text-slate-500">
@@ -348,7 +413,11 @@ const AddNewInterview = () => {
                   <div
                     className="h-full rounded-full bg-indigo-600 transition-all"
                     style={{
-                      width: `${Math.min(100, Math.max(0, analysis.matchScore))}%`,
+                      width: `${
+                        analysis.matchScore === null
+                          ? 0
+                          : Math.min(100, Math.max(0, analysis.matchScore))
+                      }%`,
                     }}
                   />
                 </div>
@@ -356,12 +425,14 @@ const AddNewInterview = () => {
                 <div
                   role="status"
                   className={`flex gap-3 rounded-lg border p-3 ${
-                    analysis.matchScore < 50
+                    analysis.matchScore === null
+                      ? "border-slate-200 bg-slate-50 text-slate-800"
+                      : analysis.matchScore < 50
                       ? "border-amber-200 bg-amber-50 text-amber-900"
                       : "border-emerald-200 bg-emerald-50 text-emerald-900"
                   }`}
                 >
-                  {analysis.matchScore < 50 ? (
+                  {analysis.matchScore === null ? null : analysis.matchScore < 50 ? (
                     <AlertTriangle className="mt-0.5 shrink-0" size={20} />
                   ) : (
                     <CheckCircle2 className="mt-0.5 shrink-0" size={20} />
@@ -387,6 +458,65 @@ const AddNewInterview = () => {
                     </p>
                   )}
                 </div>
+
+                {analysis.partiallyMatchingSkills?.length > 0 && (
+                  <div>
+                    <h4 className="mb-2 font-semibold text-slate-800">
+                      Partially Matching Skills
+                    </h4>
+                    <ul className="list-inside list-disc space-y-1 text-sm text-slate-600">
+                      {analysis.partiallyMatchingSkills.map((skill, index) => (
+                        <li key={index}>{skill}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {analysis.candidateProfile && (
+                  <div className="space-y-2 border-t border-slate-200 pt-4">
+                    <h4 className="font-semibold text-slate-800">
+                      Extracted Resume Profile
+                    </h4>
+                    {analysis.candidateProfile.name && (
+                      <p className="text-sm text-slate-700">
+                        <strong>Candidate:</strong> {analysis.candidateProfile.name}
+                      </p>
+                    )}
+                    <p className="text-sm text-slate-700">
+                      <strong>Experience level:</strong>{" "}
+                      {analysis.candidateProfile.experienceLevel || "Not identified"}
+                    </p>
+                    {analysis.candidateProfile.summary && (
+                      <p className="text-sm text-slate-600">
+                        {analysis.candidateProfile.summary}
+                      </p>
+                    )}
+                    {analysis.candidateProfile.technicalSkills.length > 0 && (
+                      <p className="text-sm text-slate-700">
+                        <strong>Technical skills:</strong>{" "}
+                        {analysis.candidateProfile.technicalSkills.join(", ")}
+                      </p>
+                    )}
+                    {analysis.candidateProfile.softSkills.length > 0 && (
+                      <p className="text-sm text-slate-700">
+                        <strong>Soft skills:</strong>{" "}
+                        {analysis.candidateProfile.softSkills.join(", ")}
+                      </p>
+                    )}
+                    {analysis.candidateProfile.education.length > 0 && (
+                      <p className="text-sm text-slate-700">
+                        <strong>Education:</strong>{" "}
+                        {analysis.candidateProfile.education.join("; ")}
+                      </p>
+                    )}
+                    {analysis.candidateProfile.certifications.length > 0 && (
+                      <p className="text-sm text-slate-700">
+                        <strong>Certifications:</strong>{" "}
+                        {analysis.candidateProfile.certifications.join(", ")}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <h4 className="mb-2 font-semibold text-slate-800">

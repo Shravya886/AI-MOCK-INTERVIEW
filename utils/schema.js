@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { boolean, integer, pgEnum, serial, text, varchar } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { pgTable } from "drizzle-orm/pg-core";
 
 export const MockInterview = pgTable('mockInterview', {
@@ -8,6 +8,12 @@ export const MockInterview = pgTable('mockInterview', {
     jobPosition: varchar('jobPosition').notNull(),
     jobDesc: varchar('jobDesc').notNull(),
     jobExperience: varchar('jobExperience').notNull(),
+    interviewCategory: varchar('interview_category').notNull().default("technical"),
+    difficulty: varchar('difficulty').notNull().default("intermediate"),
+    questionCount: integer('question_count').notNull().default(5),
+    resumeAnalysis: text('resume_analysis'),
+    visualObservations: text('visual_observations'),
+    userId: text('user_id'),
     createdBy: varchar('createdBy').notNull(),
     createdAt: varchar('createdAt'),
     mockId: varchar('mockId').notNull()
@@ -21,6 +27,7 @@ export const Question = pgTable('question', {
     jobExperience: varchar('jobExperience').notNull(),
     typeQuestion: varchar('typeQuestion').notNull(),
     company: varchar('company').notNull(),
+    userId: text('user_id'),
     createdBy: varchar('createdBy').notNull(),
     createdAt: varchar('createdAt'),
     mockId: varchar('mockId').notNull()
@@ -34,6 +41,9 @@ export const UserAnswer = pgTable('userAnswer', {
     userAns: text('userAns'),
     feedback: text('feedback'),
     rating: varchar('rating'),
+    evaluation: text('evaluation'),
+    voiceAnalysis: text('voice_analysis'),
+    userId: text('user_id'),
     userEmail: varchar('userEmail'),
     createdAt: varchar('createdAt')
 });
@@ -147,6 +157,14 @@ export const userProgressRelations = relations(userProgress, ({ one }) => ({
         references: [courses.id]
     })
 }));
+
+export const candidateResumes = pgTable("candidate_resumes", {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    originalFileName: text("original_file_name").notNull(),
+    profileJson: text("profile_json").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+});
 
 export const Newsletter = pgTable('newsletter', {
     id: serial('id').primaryKey(),

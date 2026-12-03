@@ -1,6 +1,5 @@
 "use client";
 import React from "react";
-import { Toaster } from "@/components/ui/sonner";
 import Header from "./_components/Header";
 import { usePathname } from "next/navigation";
 import logo from "../../public/logo.svg";
@@ -9,19 +8,30 @@ import { WebCamContext } from "./WebCamContext";
 
 const DashboardLayout = ({ children }) => {
   const [webCamEnabled, setWebCamEnabled] = useState(false);
+  const [visualAnalysisEnabled, setVisualAnalysisEnabled] = useState(false);
   // noMargin && !noMargin ? 'mx-5 md:mx-20 lg:mx-36' : ''
   const pathname = usePathname()
+  const isInterviewStart =
+    pathname.startsWith("/dashboard/interview/") && pathname.endsWith("/start");
 
   return (
     <div>
-      <Toaster/>
         <Header logo={logo} />
         <div className={
-        pathname !== '/dashboard/learn' && pathname !== '/dashboard/courses' 
-        ? 'mx-5 md:mx-20 lg:mx-36' 
+        isInterviewStart
+        ? 'mx-2 sm:mx-4 lg:mx-6'
+        : pathname !== '/dashboard/learn' && pathname !== '/dashboard/courses'
+        ? 'mx-5 md:mx-20 lg:mx-36'
         : ''
     }>
-          <WebCamContext.Provider value={{ webCamEnabled, setWebCamEnabled }}>
+          <WebCamContext.Provider
+            value={{
+              webCamEnabled,
+              setWebCamEnabled,
+              visualAnalysisEnabled,
+              setVisualAnalysisEnabled,
+            }}
+          >
             {children}
           </WebCamContext.Provider>
         </div>

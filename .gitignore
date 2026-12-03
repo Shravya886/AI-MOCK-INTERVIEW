@@ -13,6 +13,7 @@ seed.ts
 
 # next.js
 /.next/
+/.next-build-validation/
 /out/
 
 # production

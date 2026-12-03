@@ -66,16 +66,6 @@ const Header = ({ logo }) => {
             </li>
           </Link>
 
-          <Link href="/dashboard/upgrade">
-            <li
-              className={`hover:text-black hover:font-bold transition-all cursor-pointer ${
-                path == "/dashboard/upgrade" && "text-black font-bold"
-              }`}
-            >
-              Upgrade
-            </li>
-          </Link>
-
           <Link href="/dashboard/howit">
             <li
               className={`hover:text-black hover:font-bold transition-all cursor-pointer ${
@@ -137,8 +127,7 @@ const Header = ({ logo }) => {
               <SignedOut>
                 <SignInButton
                   mode="model"
-                  afterSignInUrl="/dashboard"
-                  afterSignUpUrl="/dashboard"
+                  fallbackRedirectUrl="/dashboard"
                 >
                   <Button size="lg" varient="ghost">
                     Login
@@ -180,15 +169,6 @@ const Header = ({ logo }) => {
                   }`}
                 >
                   Gaming
-                </li>
-              </Link>
-              <Link href="/dashboard/upgrade">
-                <li
-                  className={`hover:text-black hover:font-bold transition-all cursor-pointer ${
-                    path == "/dashboard/upgrade" && "text-black font-bold"
-                  }`}
-                >
-                  Upgrade
                 </li>
               </Link>
               <Link href="/dashboard/howit">

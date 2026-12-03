@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { db } from "@/utils/db";
 import { Question } from "@/utils/schema";
-import { desc, eq } from "drizzle-orm";
+import { desc } from "drizzle-orm";
+import { getUserOwnershipFilter } from "@/utils/ownership";
 
 export async function GET(request) {
   try {
@@ -16,14 +17,25 @@ export async function GET(request) {
 
     const email = user.primaryEmailAddress?.emailAddress;
 
-    if (!email) {
-      return NextResponse.json([]);
-    }
+    const ownerFilter = getUserOwnershipFilter({
+      userId,
+      userEmail: email,
+      userIdColumn: Question.userId,
+      legacyEmailColumn: Question.createdBy,
+    });
 
     const result = await db
-      .select()
+      .select({
+        mockId: Question.mockId,
+        jobPosition: Question.jobPosition,
+        jobDesc: Question.jobDesc,
+        jobExperience: Question.jobExperience,
+        typeQuestion: Question.typeQuestion,
+        company: Question.company,
+        createdAt: Question.createdAt,
+      })
       .from(Question)
-      .where(eq(Question.createdBy, email))
+      .where(ownerFilter)
       .orderBy(desc(Question.id));
 
     return NextResponse.json(result);

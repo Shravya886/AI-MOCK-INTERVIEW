@@ -3,14 +3,22 @@ import React, { useEffect, useState } from "react";
 import QuestionItemCard from "./QuestionItemCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { useAuth } from "@clerk/nextjs";
 
 const QuestionList = () => {
+  const { isLoaded, isSignedIn } = useAuth();
   const [questionList, setQuestionList] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      setLoading(false);
+      return;
+    }
+
     GetQuestionList();
-  }, []);
+  }, [isLoaded, isSignedIn]);
 
   const GetQuestionList = async () => {
     try {
