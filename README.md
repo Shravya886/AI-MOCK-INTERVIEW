@@ -1,12 +1,10 @@
 # AI Mock Interview Platform
 
+**Project by Shravya**
 
 An AI-powered interview preparation and career learning platform. Create
 personalized mock interviews, practice answers, review feedback, and plan what
 to learn next.
-
-For a complete product overview, user workflow, feature guide, and codebase map,
-see the [Project Guide](./PROJECT_GUIDE.md).
 
 ## Features
 
@@ -206,9 +204,6 @@ both commands use the `.next` directory.
   observations.
 - Use the Technical Knowledge Explorer or Career Roadmap & Mentor to plan
   continued practice.
-
-See the [Project Guide](./PROJECT_GUIDE.md) for a detailed workflow, feature
-descriptions, architecture, and data-handling notes.
 
 ## Author
 
