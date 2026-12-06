@@ -1,219 +1,179 @@
-# AI Mock Interview Platform
+# 🎯 AI Mock Interview Platform
 
-**Project by Shravya**
+### Practice Smarter. Interview Better. Build Your Future.
 
-An AI-powered interview preparation and career learning platform. Create
-personalized mock interviews, practice answers, review feedback, and plan what
-to learn next.
+An AI-powered interview preparation platform designed to help students become interview-ready through personalized mock interviews, intelligent feedback, technical practice, and career guidance.
 
-## Features
+---
 
-### Interview practice
+## ✨ About the Project
 
-- Generate role-specific interview questions using job details, experience,
-  interview category, difficulty, and a selected question count.
-- Practice Technical, HR, Behavioral, Aptitude, and Custom interviews.
-- Submit answers by typing or record speech for transcription; review and edit
-  transcripts before submitting.
-- Get AI-generated answer scores and feedback, interview summaries, and
-  suggestions for what to practice next.
-- Use a STAR (Situation, Task, Action, Result) guide and receive separate,
-  evidence-based STAR feedback for behavioral answers.
-- Optionally upload a PDF resume for resume-to-job matching and review saved
-  structured resume profiles.
+What if you could prepare for an interview anytime, without waiting for an interviewer?
 
-### Communication and interview insights
+The **AI Mock Interview Platform** brings the interview experience to your screen. It uses AI to generate personalized interview questions, evaluate responses, analyse performance, and provide meaningful feedback to help students improve their interview skills.
 
-- Review approximate speaking pace, filler-word counts, quiet-volume periods,
-  and long pauses from recorded answers.
-- Optionally enable on-device webcam observations for practical framing and
-  camera setup guidance.
-- Compare recent interview results and revisit saved interview history.
+Whether you're preparing for your first technical interview or exploring your next career opportunity, this platform brings interview preparation and career learning together in one place.
 
-### Learning and career planning
+## 🚀 Features
 
-- Explore curated technical questions, explanations, examples, and related
-  topics.
-- Search and filter questions, bookmark topics, and track understanding.
-- Generate a career learning roadmap with stages, recommended resources, and
-  project ideas.
-- Track roadmap topic progress and ask the AI Career Mentor for guidance.
+| Feature | Description |
+|---|---|
+| 🤖 AI Mock Interviews | Practice Technical, HR, Behavioral, Aptitude and Custom interviews. |
+| 📝 Smart Question Generation | Get interview questions tailored to your selected role and preferences. |
+| 🎤 Voice & Text Interviews | Practise by speaking or submitting written answers. |
+| 📊 AI Performance Analysis | Receive answer evaluations, scores and improvement suggestions. |
+| 📄 Resume–JD Matching | Analyse resume compatibility with job descriptions and identify skill gaps. |
+| 📷 Webcam Guidance | Optional on-device webcam monitoring and presentation guidance. |
+| 💻 Technical Question Explorer | Explore programming and computer science interview questions. |
+| ⭐ Bookmarks & Learning Progress | Save important questions and track your learning progress. |
+| 🧭 AI Career Hub | Explore personalized career roadmaps and learning resources. |
+| 💬 AI Career Mentor | Get AI-powered guidance for career-related questions. |
 
-## Getting Started
-To get started with the AI-Powered Mock Interview Platform, follow these steps:
+## 🧠 How It Works
 
-### Environment variables
+**01 — Choose Your Interview**
 
-Configure these values in `.env.local` (never commit the file):
+Select your preferred interview type, job role, experience level and other preferences.
 
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-- `CLERK_SECRET_KEY`
-- `DRIZZLE_DB_URL` — Neon PostgreSQL connection string
-- `GEMINI_API_KEY` — server-side Gemini API key
-- `GEMINI_MODEL` — optional model override; defaults to `gemini-3.5-flash-lite`
+**02 — Generate Questions**
 
-The existing Clerk redirect and public UI variables may also be configured:
-`NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`,
-`NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`,
-`NEXT_PUBLIC_INFORMATION`, and `NEXT_PUBLIC_QUESTION_NOTE`.
+AI generates relevant interview questions based on your selected requirements and available profile information.
 
-Example `.env.local` shape (replace every placeholder locally; do not commit real
-credentials):
+**03 — Attend Your Interview**
 
-```dotenv
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_replace_me
-CLERK_SECRET_KEY=sk_test_replace_me
-DRIZZLE_DB_URL=postgresql://user:password@host/database?sslmode=require
-GEMINI_API_KEY=replace_me
-# Optional:
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
+Answer questions through voice or text and practise in an interview-like environment.
 
-### Database update
+**04 — Get AI Feedback**
 
-The app's additive, idempotent SQL migrations should be applied in order before
-deploying to the configured Neon database. For example, with PostgreSQL's
-`psql` installed:
+Review your answers, performance scores, strengths and areas that need improvement.
+
+**05 — Keep Learning**
+
+Explore technical questions, improve your knowledge and use personalized career guidance to prepare for future opportunities.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js 14 | Application framework and API routes |
+| React | Frontend development |
+| Tailwind CSS | Styling and responsive layouts |
+| Radix UI | Accessible interface components |
+| Clerk | Authentication and user management |
+| Google Gemini | AI question generation, evaluation and learning content |
+| Neon PostgreSQL | Serverless database |
+| Drizzle ORM | Database queries and schema management |
+| MediaPipe | Optional on-device webcam guidance |
+| Browser Media APIs | Audio recording and media access |
+
+## ⚙️ Getting Started
+
+Want to run the project locally? Follow these steps.
+
+### Prerequisites
+
+Make sure you have:
+
+- Node.js 18.17 or newer
+- pnpm
+- Clerk account and API keys
+- Neon PostgreSQL database
+- Google Gemini API key
+- PostgreSQL `psql` CLI (only if applying SQL migrations manually)
+
+### 1. Clone the Repository
 
 ```bash
-export DRIZZLE_DB_URL="$(node -e 'require("dotenv").config({ path: ".env.local" }); process.stdout.write(process.env.DRIZZLE_DB_URL || "")')"
-test -n "$DRIZZLE_DB_URL" || { echo "DRIZZLE_DB_URL is missing from .env.local"; exit 1; }
-psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0001_add_candidate_owner_ids.sql
-psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0002_add_visual_observations.sql
-psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0003_ai_learning_roadmap.sql
-psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0004_behavioral_monitoring.sql
-psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0005_career_mentor.sql
-psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0006_technical_question_progress.sql
+git clone YOUR_REPOSITORY_URL
+cd Ai-mock-Interview
 ```
 
-On Windows PowerShell, load the URL from `.env.local` without printing it,
-then run the migration:
+Replace `YOUR_REPOSITORY_URL` with your GitHub repository URL.
 
-```powershell
-$dbUrlLine = Get-Content .env.local | Where-Object { $_ -match '^DRIZZLE_DB_URL=' } | Select-Object -First 1
-if (-not $dbUrlLine) { throw 'DRIZZLE_DB_URL is missing from .env.local' }
-$env:DRIZZLE_DB_URL = ($dbUrlLine -replace '^DRIZZLE_DB_URL=', '').Trim().Trim('"').Trim("'")
-psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0001_add_candidate_owner_ids.sql
-psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0002_add_visual_observations.sql
-psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0003_ai_learning_roadmap.sql
-psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0004_behavioral_monitoring.sql
-psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0005_career_mentor.sql
-psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0006_technical_question_progress.sql
-Remove-Item Env:\DRIZZLE_DB_URL
-```
-
-The migrations add owner, interview, roadmap, career mentor, behavioral
-monitoring, and question-progress structures. They do not drop tables or delete
-existing records.
-Legacy interview records remain accessible to the account whose current Clerk
-email matches their existing owner email; new records are bound to the stable
-Clerk user ID. Raw resume text and uploaded PDF bytes are not stored.
-
-The Technical Knowledge Explorer uses a curated question bank in
-`data/technical-question-bank.js`. Bookmarks, understood status, and recent
-views are saved per authenticated student in
-`technical_question_progress`; apply migration
-`drizzle/0006_technical_question_progress.sql` before deploying it. AI
-explanations are generated only when a student explicitly requests them.
-
-### Interview progress and saved profiles
-
-The dashboard shows interview completion and answer-score summaries, including
-a comparison of the three most recent scored interviews with the three before
-them. Interview reports summarize rubric averages and recurring feedback as
-practice suggestions; these are not hiring predictions. Saved structured
-resume analyses can be reviewed or deleted from the dashboard. The source PDF
-and extracted raw resume text are not retained.
-
-Voice estimates are based on the transcript and recording duration, are kept
-separate from answer-quality scores, and are not a fluency or emotion
-assessment. After explicit opt-in, webcam frames are analyzed locally in the
-browser for approximate face presence/count, framing, head/gaze direction, and
-upper-body positioning. No still photo is captured. Video is not uploaded or
-stored; the report can retain aggregate
-prompt counts and analysis duration. These observations are not used to infer
-honesty, confidence, intelligence, personality, or psychological states.
-During the interview, camera-based prompts offer practical setup suggestions
-when repeated visual cues occur. The report can also suggest adjustments based
-on the recorded prompt counts. These cues cannot determine confidence, tension,
-honesty, or personality.
-
-Behavioral and HR interviews include a STAR answer guide (Situation, Task,
-Action, Result). Their answer reports score each STAR component and show
-evidence-based feedback separately; video observations do not contribute to
-behavioral answer evaluation.
-
-The browser downloads MediaPipe WebAssembly and model assets from jsDelivr and
-Google's model hosting when visual analysis is enabled. Camera frames remain
-in the browser and are not sent to those services. Camera and microphone access
-require browser permission; visual analysis can be declined while continuing
-with a text-only interview.
-
-### Install and run
-
-Requirements: Node.js 18.17 or newer, pnpm, a Clerk application, a Neon
-PostgreSQL database, a Google Gemini API key, and `psql` if applying migrations
-from the command line.
-
-From the project directory, use the pnpm lockfile to install dependencies
-consistently:
+### 2. Install Dependencies
 
 ```bash
 pnpm install --frozen-lockfile
 ```
 
-If cloning from GitHub, use the clone URL for the repository where this project
-is published.
+### 3. Configure Environment Variables
 
-Create `.env.local` in the project root using the example above. Apply the
-database migrations in order, then start the development server:
+Create a `.env.local` file in the root directory.
+
+Add your credentials:
+
+```env
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+CLERK_SECRET_KEY=your_clerk_secret_key
+DRIZZLE_DB_URL=your_neon_postgresql_connection_string
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Replace the placeholder values with your actual credentials.
+
+**Important:** Never upload `.env.local` or expose your API keys publicly.
+
+### 4. Set Up the Database
+
+Initialize or update your database schema:
+
+```bash
+pnpm db:push
+```
+
+For existing databases, versioned SQL migrations are available in the `drizzle/` directory.
+
+Apply migrations `0001` through `0006` in numerical order using PostgreSQL `psql`, if required.
+
+### 5. Start the Development Server
 
 ```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Available package scripts:
+Open your browser:
+
+**http://localhost:3000**
+
+🎉 You're ready to explore the application!
+
+### 6. Production Build
+
+To create and run a production build:
 
 ```bash
-pnpm dev          # Start the development server
-pnpm run build    # Create a production build
-pnpm start        # Serve the production build
-pnpm db:push      # Push the Drizzle schema to the configured database
-pnpm db:studio    # Open Drizzle Studio
+pnpm run build
+pnpm start
 ```
 
-Use the ordered SQL migrations above for deployments that need the complete
-database changes. Stop the development server before running `pnpm run build`;
-both commands use the `.next` directory.
+Stop the development server before building because both use the `.next` directory.
 
-## Technologies Used
-- Next.js 14 App Router and React: Web application and API routes.
-- Tailwind CSS and Radix UI: Styling and accessible interface components.
-- Clerk: User authentication.
-- Google Gemini API: Interview, feedback, resume, and learning generation.
-- Neon PostgreSQL and Drizzle ORM: Persistent application data and schema access.
+---
 
-## Usage
+## 🔐 Environment & Security
 
-- Create an account and open the dashboard.
-- Create an interview by entering a role, job description, and experience level.
-  Choose Technical, HR, Behavioral, Aptitude, or Custom; select a difficulty
-  and question count. Resume matching is optional.
-- Answer generated questions by typing or recording speech for transcription.
-- Review answer evaluations, interview feedback, and optional communication
-  observations.
-- Use the Technical Knowledge Explorer or Career Roadmap & Mentor to plan
-  continued practice.
+- Keep API keys and database credentials private.
+- Never commit `.env.local` to GitHub.
+- Use environment variables for sensitive configuration.
+- Use test accounts and sample data during development.
 
-## Author
+---
 
-**Shravya**
+## 🎯 Project Goal
 
-## Contributing
+The goal of this project is to make interview preparation more accessible, interactive and personalized.
 
-Contributions are welcome:
+Instead of simply practising questions, students can experience an AI-assisted preparation environment that combines interview practice, performance feedback, technical learning and career guidance.
 
-1. Fork the repository after it is published.
-2. Create a branch for your change.
-3. Make and test your changes.
-4. Open a pull request describing the update.
+---
+
+**Final-Year Project | Bachelor of Technology – Computer Science and Engineering
+**
+Developed as a final-year academic project by a team of CSE students, driven by a shared interest in Artificial Intelligence, Machine Learning and building practical solutions.
+---
+
+⭐ **If you find this project interesting, consider giving the repository a star!**
+
+*Built with curiosity, code and a passion for AI.*
