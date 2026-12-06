@@ -1,25 +1,45 @@
-# AI-Powered Mock Interview Platform
-
-[Mohamed Amaan Profile](https://amaan.devtree.site/)
-
-## Tech Blog and Products
-[DevBlog](https://www.devblog.blog/)
+# AI Mock Interview Platform
 
 
-<img width="1901" height="874" alt="Screenshot 2026-02-08 153126" src="https://github.com/user-attachments/assets/39ced7a0-22a4-4329-93a5-0d9991dba2c9" />
+An AI-powered interview preparation and career learning platform. Create
+personalized mock interviews, practice answers, review feedback, and plan what
+to learn next.
 
-
-## Description
-This is an advanced and interactive AI-powered mock interview platform designed to help job seekers practice and improve their interview skills. Built with Next.js, Tailwind CSS, and Gemini Api,PostgreSQL, Drizzle ORM, it provides users with a good interview experience to enhance their chances of landing their dream job.
+For a complete product overview, user workflow, feature guide, and codebase map,
+see the [Project Guide](./PROJECT_GUIDE.md).
 
 ## Features
-- AI-driven Interview: interview questions and feedback powered by AI.
-- Personalized Interview Experiences: Tailor interview sessions based on job roles and industries.
-- User Experience Level Questions: Questions are adjusted based on the user's experience level, ensuring relevance and appropriate difficulty.
-- Detailed Feedback and Insights: Receive detailed feedback on your performance, including strengths, areas for improvement, and actionable tips.
-- Question Bank: Access a wide range of interview questions across different domains and difficulty levels.
-- Overall Grade: Receive an overall grade for each interview session, providing a quick assessment of your performance.
-- Recent Interviews: Easily access and review your recent interview sessions directly from the home page.
+
+### Interview practice
+
+- Generate role-specific interview questions using job details, experience,
+  interview category, difficulty, and a selected question count.
+- Practice Technical, HR, Behavioral, Aptitude, and Custom interviews.
+- Submit answers by typing or record speech for transcription; review and edit
+  transcripts before submitting.
+- Get AI-generated answer scores and feedback, interview summaries, and
+  suggestions for what to practice next.
+- Use a STAR (Situation, Task, Action, Result) guide and receive separate,
+  evidence-based STAR feedback for behavioral answers.
+- Optionally upload a PDF resume for resume-to-job matching and review saved
+  structured resume profiles.
+
+### Communication and interview insights
+
+- Review approximate speaking pace, filler-word counts, quiet-volume periods,
+  and long pauses from recorded answers.
+- Optionally enable on-device webcam observations for practical framing and
+  camera setup guidance.
+- Compare recent interview results and revisit saved interview history.
+
+### Learning and career planning
+
+- Explore curated technical questions, explanations, examples, and related
+  topics.
+- Search and filter questions, bookmark topics, and track understanding.
+- Generate a career learning roadmap with stages, recommended resources, and
+  project ideas.
+- Track roadmap topic progress and ask the AI Career Mentor for guidance.
 
 ## Getting Started
 To get started with the AI-Powered Mock Interview Platform, follow these steps:
@@ -32,23 +52,40 @@ Configure these values in `.env.local` (never commit the file):
 - `CLERK_SECRET_KEY`
 - `DRIZZLE_DB_URL` — Neon PostgreSQL connection string
 - `GEMINI_API_KEY` — server-side Gemini API key
+- `GEMINI_MODEL` — optional model override; defaults to `gemini-3.5-flash-lite`
 
 The existing Clerk redirect and public UI variables may also be configured:
 `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`,
 `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`,
 `NEXT_PUBLIC_INFORMATION`, and `NEXT_PUBLIC_QUESTION_NOTE`.
 
+Example `.env.local` shape (replace every placeholder locally; do not commit real
+credentials):
+
+```dotenv
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_replace_me
+CLERK_SECRET_KEY=sk_test_replace_me
+DRIZZLE_DB_URL=postgresql://user:password@host/database?sslmode=require
+GEMINI_API_KEY=replace_me
+# Optional:
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
 ### Database update
 
-The candidate resume and interview ownership changes include an additive,
-idempotent SQL migration. Before deploying the updated app, apply
-`drizzle/0001_add_candidate_owner_ids.sql` and then
-`drizzle/0002_add_visual_observations.sql` to the configured Neon database.
-For example, with PostgreSQL's `psql` installed:
+The app's additive, idempotent SQL migrations should be applied in order before
+deploying to the configured Neon database. For example, with PostgreSQL's
+`psql` installed:
 
 ```bash
+export DRIZZLE_DB_URL="$(node -e 'require("dotenv").config({ path: ".env.local" }); process.stdout.write(process.env.DRIZZLE_DB_URL || "")')"
+test -n "$DRIZZLE_DB_URL" || { echo "DRIZZLE_DB_URL is missing from .env.local"; exit 1; }
 psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0001_add_candidate_owner_ids.sql
 psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0002_add_visual_observations.sql
+psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0003_ai_learning_roadmap.sql
+psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0004_behavioral_monitoring.sql
+psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0005_career_mentor.sql
+psql "$DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle/0006_technical_question_progress.sql
 ```
 
 On Windows PowerShell, load the URL from `.env.local` without printing it,
@@ -60,15 +97,26 @@ if (-not $dbUrlLine) { throw 'DRIZZLE_DB_URL is missing from .env.local' }
 $env:DRIZZLE_DB_URL = ($dbUrlLine -replace '^DRIZZLE_DB_URL=', '').Trim().Trim('"').Trim("'")
 psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0001_add_candidate_owner_ids.sql
 psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0002_add_visual_observations.sql
+psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0003_ai_learning_roadmap.sql
+psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0004_behavioral_monitoring.sql
+psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0005_career_mentor.sql
+psql "$env:DRIZZLE_DB_URL" -v ON_ERROR_STOP=1 -f drizzle\0006_technical_question_progress.sql
 Remove-Item Env:\DRIZZLE_DB_URL
 ```
 
-The migrations add owner, assessment, and visual-observation columns and create
-the structured resume-profile table. They do not drop tables or delete existing records.
-Legacy interview and question records remain accessible to the account whose
-current Clerk email matches their existing owner email; new records are bound
-to the stable Clerk user ID. Raw resume text and uploaded PDF bytes are not
-stored.
+The migrations add owner, interview, roadmap, career mentor, behavioral
+monitoring, and question-progress structures. They do not drop tables or delete
+existing records.
+Legacy interview records remain accessible to the account whose current Clerk
+email matches their existing owner email; new records are bound to the stable
+Clerk user ID. Raw resume text and uploaded PDF bytes are not stored.
+
+The Technical Knowledge Explorer uses a curated question bank in
+`data/technical-question-bank.js`. Bookmarks, understood status, and recent
+views are saved per authenticated student in
+`technical_question_progress`; apply migration
+`drizzle/0006_technical_question_progress.sql` before deploying it. AI
+explanations are generated only when a student explicitly requests them.
 
 ### Interview progress and saved profiles
 
@@ -105,59 +153,72 @@ with a text-only interview.
 
 ### Install and run
 
-Use the pnpm lockfile for installs so Radix dependencies stay aligned:
+Requirements: Node.js 18.17 or newer, pnpm, a Clerk application, a Neon
+PostgreSQL database, a Google Gemini API key, and `psql` if applying migrations
+from the command line.
+
+From the project directory, use the pnpm lockfile to install dependencies
+consistently:
 
 ```bash
 pnpm install --frozen-lockfile
+```
+
+If cloning from GitHub, use the clone URL for the repository where this project
+is published.
+
+Create `.env.local` in the project root using the example above. Apply the
+database migrations in order, then start the development server:
+
+```bash
 pnpm dev
 ```
 
-Run the production build with `pnpm run build` and production server with
-`pnpm start`.
+Open [http://localhost:3000](http://localhost:3000). Available package scripts:
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/modamaan/Ai-mock-Interview.git
+```bash
+pnpm dev          # Start the development server
+pnpm run build    # Create a production build
+pnpm start        # Serve the production build
+pnpm db:push      # Push the Drizzle schema to the configured database
+pnpm db:studio    # Open Drizzle Studio
+```
 
-2. Navigate to the project directory:
-   ```bash
-   cd ai-mock-interview
-
-3. Install dependencies by running: `pnpm install --frozen-lockfile`
-
-4. Apply the database update above, then start the server with `pnpm dev`
-
-5. Access the Application: Open your browser and go to http://localhost:3000 to access the application.
+Use the ordered SQL migrations above for deployments that need the complete
+database changes. Stop the development server before running `pnpm run build`;
+both commands use the `.next` directory.
 
 ## Technologies Used
-- Next.js: A React framework for building server-side rendered and static web applications.
-- Gemini API: Provides an interface for accessing the AI interview functionalities.
-- PostgreSQL: A powerful, open-source object-relational database system.
-- Neon Serverless: A serverless deployment for PostgreSQL, offering scalability and ease of use.
-- Drizzle ORM: An ORM that makes database interactions simpler and more intuitive.
+- Next.js 14 App Router and React: Web application and API routes.
+- Tailwind CSS and Radix UI: Styling and accessible interface components.
+- Clerk: User authentication.
+- Google Gemini API: Interview, feedback, resume, and learning generation.
+- Neon PostgreSQL and Drizzle ORM: Persistent application data and schema access.
 
 ## Usage
-To use the AI-Powered Mock Interview Platform, follow these guidelines:
-- Create an Account: Sign up to start your mock interview sessions.
-- Choose Interview Type: Select the type of interview (e.g., technical, behavioral) and job role
-- Start Interview: Begin your mock interview and respond to the AI-generated questions.
-- Receive Feedback: After completing the interview, get detailed feedback and insights to improve.
-- Review Recent Interviews: Access your most recent interviews directly from the home page for quick review and continued improvement.
 
-## Feedback
+- Create an account and open the dashboard.
+- Create an interview by entering a role, job description, and experience level.
+  Choose Technical, HR, Behavioral, Aptitude, or Custom; select a difficulty
+  and question count. Resume matching is optional.
+- Answer generated questions by typing or recording speech for transcription.
+- Review answer evaluations, interview feedback, and optional communication
+  observations.
+- Use the Technical Knowledge Explorer or Career Roadmap & Mentor to plan
+  continued practice.
 
-If you have any feedback, please reach me at [mohamedamaan319@gmail.com](mailto:mohamedamaan319@gmail.com) or connect with me on [LinkedIn](https://www.linkedin.com/in/mohamedamaan319/).
+See the [Project Guide](./PROJECT_GUIDE.md) for a detailed workflow, feature
+descriptions, architecture, and data-handling notes.
 
+## Author
+
+**Shravya**
 
 ## Contributing
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
-1. Fork this repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them to your branch.
-4. Push your changes to your forked repository.
-5. Submit a pull request to the main repository.
 
+Contributions are welcome:
 
-## Support
-
-Show your support by 🌟 the project!!
+1. Fork the repository after it is published.
+2. Create a branch for your change.
+3. Make and test your changes.
+4. Open a pull request describing the update.
